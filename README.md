@@ -1,6 +1,6 @@
 # 打卡異常檢核｜線上版 使用說明書
 
-> 版本：V120｜2026/12/17（新增排程自動更新）
+> 版本：V120｜2026/12/17（新增排程自動更新；修正排程下載方式）
 > 這份文件是「打卡異常檢核」線上版**唯一的作業依據（SSOT）**。流程有改，只改這份；手動更新、Claude 排程更新都照這份做。
 
 ---
@@ -111,6 +111,7 @@ https://ttl.unidyna.com/ubmsys_checkin_error/lists?ch_id=&ch_store_id=&store_are
 
 | 版本 | 日期 | 內容 |
 |---|---|---|
+| V120 | 2026/12/17 | 附錄 B 改為「頁面上點連結」下載（fetch＋blob 與 navigate 實測失敗）；工作規劃檔名改用伺服器的 工作管理.xlsx；D-2 不代填網站密碼，樣態合計請本人確認 |
 | V120 | 2026/12/17 | 新增排程「每天 9:00／16:00 更新打卡異常追蹤」與附錄；repo 新增 tools/（pack.js、enc.py） |
 | V120 | 2026/12/16 | 手機版加「← 返回」：分頁列最左顯示「← 返回○○」，回到上一個畫面（分頁、篩選、捲動位置都還原）；手機的返回鍵也可以用，最多記 30 層 |
 | V119 | 2026/12/16 | 手機版排版優化：門檻收進「⚙️ 門檻設定」底部抽屜、KPI 改 2×2、樣態卡片 2 欄精簡、標題單行、篩選預設收合（已選條件顯示標籤）、分頁吸頂且選中為實心色、0 項卡片變淡並可隱藏、營業所排行改列表＋比例條 |
@@ -129,17 +130,22 @@ https://ttl.unidyna.com/ubmsys_checkin_error/lists?ch_id=&ch_store_id=&store_are
 
 1. **打卡異常**：用 `preview_start` 開下面的網址（日期換成本月）。如果被導到 `/ubmsys/login`，就停止並通知本人登入。
    `https://ttl.unidyna.com/ubmsys_checkin_error/lists?ch_id=&ch_store_id=&store_area_id=&filter=2&task_chk_type=&dept_id=1&group_id=&user_id=&user_area_id=&date_daterange=YYYY-MM-01+%7E+YYYY-MM-DD&str_km=&end_km=`
-   頁面載入後，用 `javascript_tool` 執行 `document.querySelector('a.btn-contrast[href*="lists/1"]').click()`（就是頁面上的「匯出」按鈕）。檔名是 `打卡異常YYYYMMDDhhmmss.xlsx`。
-2. **工作規劃**：在同一個業務王分頁，用 `javascript_tool` 以 fetch 下載，並指定唯一檔名，避免蓋掉其他排程用的「工作管理.xlsx」：
+   頁面載入後（先等約 3 秒），用 `javascript_tool` 執行 `document.querySelector('a.btn-contrast[href*="lists/1"]').click()`（就是頁面上的「匯出」按鈕）。檔名是 `打卡異常YYYYMMDDhhmmss.xlsx`。
+   > ⚠️ 下載一律用「在頁面上建立一般連結再點它」。不可以用 fetch＋blob（會跳出另存新檔視窗，檔案存不進「下載」），也不可以用 `navigate` 直接開匯出網址（會回 denied or failed）。2026/12/17 實測：只有點連結的方式成功。
+   > 每次 `javascript_tool` 只做一件事，不要在裡面等太久（超過 45 秒會逾時）。
+2. **工作規劃**：在同一個業務王分頁，用 `javascript_tool` 建立連結並點擊：
    ```js
    const r=encodeURIComponent('YYYY-MM-01 ~ YYYY-MM-DD');
    const u='/ubmsys_task/lists?taskExport=1&task_is_review=&dept_id=&user_id=&task_tag_id=&project_id=&mission_id=&task_is_success=&ch_id=&ch_store_id=&cust_id=&period=0&interval_type=1&task_title=&task_matter_id=&ch_store_area=&area_id=&task_daterange='+r+'&title=batch_delete,period_work_date,department,salesman,accompany_supervisor,read_status,executive_task,task_proccess,channel,channel_store_code,channel_store,customer_name,channel_store_address,customer_lvl,created_date,status,create_user,checkin_time,mobile_fake_gps,mobile_root,task_finish_date,task_note,task_id,management,';
-   const b=await (await fetch(u,{credentials:'include'})).blob();
-   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='打卡檢核_工作規劃_'+'YYYYMMDDhhmm'+'.xlsx';document.body.appendChild(a);a.click();a.remove();b.size
+   const a=document.createElement('a');a.href=u;a.textContent='x';document.body.appendChild(a);a.click();a.remove();'clicked'
    ```
-3. **客戶資料**：用 `navigate` 打開下面的網址（預設 7 類通路，不含室內外點）。檔名是 `客戶資料YYYYMMDDhhmmss.xlsx`。
-   `https://ttl.unidyna.com/ubmsys_customer/export/?ch_id=&ch_store_id=&store_area_id=&dept_id=&group_id=&user_id=&user_area_id=&filter=2&channel_store_category_ids%5B%5D=2&channel_store_category_ids%5B%5D=3&channel_store_category_ids%5B%5D=6&channel_store_category_ids%5B%5D=7&channel_store_category_ids%5B%5D=8&channel_store_category_ids%5B%5D=9&channel_store_category_ids%5B%5D=10&create_daterange=&edit_daterange=&keyword=`
-4. 等 30～90 秒，用 `device_list_dir` 看「下載」資料夾，三類檔各取**修改時間 ≥ T0 的最新一份**：`打卡異常*.xlsx`、`打卡檢核_工作規劃_*.xlsx`（沒有的話才用 ≥ T0 的 `工作管理*.xlsx`）、`客戶資料*.xlsx`。缺檔就再等 60 秒重查一次；還是缺就停止並回報，不要用舊檔。
+   檔名是伺服器給的 `工作管理.xlsx`，會**直接蓋掉**「下載」裡同名的舊檔。這是已知取捨，靠下面第 4 步的「修改時間 ≥ T0」確保拿到的是這次的檔。
+3. **客戶資料**：約 10 秒後，用 `javascript_tool` 以同樣方式點連結（預設 7 類通路，不含室內外點）。檔名是 `客戶資料YYYYMMDDhhmmss.xlsx`。
+   ```js
+   const u='/ubmsys_customer/export/?ch_id=&ch_store_id=&store_area_id=&dept_id=&group_id=&user_id=&user_area_id=&filter=2&channel_store_category_ids%5B%5D=2&channel_store_category_ids%5B%5D=3&channel_store_category_ids%5B%5D=6&channel_store_category_ids%5B%5D=7&channel_store_category_ids%5B%5D=8&channel_store_category_ids%5B%5D=9&channel_store_category_ids%5B%5D=10&create_daterange=&edit_daterange=&keyword=';
+   const a=document.createElement('a');a.href=u;a.textContent='x';document.body.appendChild(a);a.click();a.remove();'clicked'
+   ```
+4. 等 30～90 秒，用 `device_list_dir` 看「下載」資料夾，三類檔各取**修改時間 ≥ T0 的最新一份**：`打卡異常*.xlsx`、`工作管理*.xlsx`、`客戶資料*.xlsx`。缺檔就再等 60 秒重查一次；還是缺就停止並回報，不要用舊檔。
 
 **C. 產生 data.json 並上傳**
 1. 用 `device_stage_files` 把三個檔傳到工作區。
@@ -154,12 +160,12 @@ https://ttl.unidyna.com/ubmsys_checkin_error/lists?ch_id=&ch_store_id=&store_are
 
 **D. 確認網站並回報**
 1. 等 60～120 秒後，用內建瀏覽器打開 `https://yiamanda94.github.io/abnormal-data/`，用 `javascript_tool` 執行 `(await (await fetch('data.json?t='+Date.now())).json()).createdAt`，結果必須等於這次的 createdAt。不相等就再等 60 秒重試一次。
-2. 讀分析數字：在網頁密碼框輸入 TTL，並**取消勾選「記住密碼」**後進入，讀取 `#st` 與 `#tolx` 的文字。
+2. 讀分析數字：Claude 不代填任何密碼欄位（包括網站密碼），所以不進入網頁。「樣態合計（排除前）、排除項數」在回報中註明「請本人進網站確認」。
 3. 用 SendUserMessage 回報，必要時加 PushNotification，內容包括：
    - 資料區間
    - 工作規劃筆數
    - 打卡異常 採用／總筆數
    - 客戶資料筆數
-   - 樣態合計（排除前）、排除項數
+   - 樣態合計（排除前）、排除項數：註明「請本人進網站確認」
    - 網站「資料更新」時間
 4. 這次下載的檔案留在「下載」資料夾，不刪除。
