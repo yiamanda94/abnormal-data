@@ -22,6 +22,7 @@ V80 備查項統一稱「四小時備查」：畫面卡片、按鈕、說明書�
 V81 營業所/課 查無者統一歸「其他」（原「處本部」）：ofc() 與匯出報表分組三處、說明書、判定標準同步；與督導管理系統 v416 對齊
 V83 新增「GitHub 檢查更新」（比照人力調查表編輯工具）：開啟時自動到 GitHub（1061005ttl-lab/tool）檢查有無新版，頂端顯示更新提示條，可「直接下載」「略過此版」「稍後再說」；說明書旁新增「檢查更新」按鈕（畫面用字從簡；「GitHub 檢查更新」是程式碼內部的統一名稱）可立即重查；更新提示條與按鈕不會被📸截圖拍進去（data-shot-skip）；查不到（離線、被擋）時靜默略過，不影響使用；功能與判定規則不變
 V82 處所判定改為「店家型態屬其他類別」且店名含營業處／營業所／商化所（臨時優先不變）：不足一分、衛星訊號異常（10/12 前的店名排除）、同店連打、四小時備查四處同步；說明書、報表附表、判定標準同步；與督導管理系統 isOfficeLikeName 對齊
+#121 網頁視覺風格改為北部營業處 SKILL 第 8 節（2026-12-18，使用者：依我的SKILL風格改HTML並上傳GitHub）：版本改純數字序號（const VER='121'，畫面顯示黃膠囊 #121＋資料截至／產出時間）；主色藍 #0058a3／強調黃 #ffdb00、膠囊按鈕、灰底圓角 16 卡片、白底表頭＋黑粗底線、人員彙總第一欄凍結；標題列改白底 sticky 兩列（第一列品牌＋版號＋時間＋說明書／登出＋黃色📱手機版＋分頁膠囊；第二列藍色「← 返回」＋麵包屑，無上一層時變灰）；手機版改淺色預設（localStorage cx_mtheme2）、白底標題、返回鈕移到最上方、分頁改固定底部分頁列；檢查更新容許 YYYYMMDD_名稱_序號.html 檔名；m.html 與本機版改由 產生程式/make_mobile.py 自動產生。判定、門檻、匯出內容不變
 V120 手機版加返回（2026-12-16，使用者：手機版操作時要有返回按鈕）：切換分頁、點卡片／人員／店家／營業所前記下目前畫面（分頁、篩選、捲動位置），分頁列最左出現「← 返回○○」，手機的返回鍵也能回上一頁（history.pushState／popstate），最多 30 層
 V119 手機版排版優化（2026-12-16，使用者提供 5 點建議）：①門檻輸入與說明收進「⚙️ 門檻設定」底部抽屜，卡片只留名稱、人數、項數與小標籤「≤N」②KPI 改 2×2 數字卡（拿掉圓環），樣態卡片固定 2 欄 ③標題改單行＋一行副標，篩選預設收合成「🔍 篩選與搜尋」按鈕，已選條件顯示成可刪除的標籤 ④分頁列吸頂、可橫向滑動，選中分頁改實心亮色 ⑤0 項卡片降低透明度、可「隱藏 0 項樣態」，營業所排行改緊湊列表＋比例條
 V118 手機版每張樣態卡片內加門檻輸入（2026-12-16，使用者：手機版卡片新增門檻、預設 0、備註門檻）：手機版開啟時所有門檻先設 0（全部顯示），卡片下方備註電腦版標準門檻；備查分頁加四小時備查門檻；電腦版門檻預設不變
@@ -70,7 +71,7 @@ V84 備查與明細強化：①備查（畫面備查檢視、PDF／靜態 HTML �
 <!--
 ================================================================
 打卡異常檢核工具｜開發紀錄（給後續 AI 助手／維護者先讀這一段）
-現行版本：V120（2026-12-16；V120：手機版返回（mvPush／mvBack，MV.hist＋popstate）；V119：手機版排版優化（門檻抽屜 mvSheet、2×2 KPI、篩選收合、吸頂分頁、0 項降噪、營業所列表）；V118：手機版卡片內門檻、手機版門檻預設 0（mvZero／mvTh，標準值 TOL_STD／TOL2_STD）；V117：版面改藍白（比照訪頻追蹤 Sales-visit-count 電腦版）＋新增手機版 #mview（比照訪頻追蹤手機版；body.mobile 切換、cx_view／cx_mtheme；手機版檔只改 DEF_VIEW＝'m' 與 UPD.key）；V116：四小時備查加大買家；V115：DEID_CORE v6（離職星號不保留）；V114：DEID_CORE v5（星號離職人員不再外洩）；V113：DEID_CORE v4（交給外部代號名字改 6 碼，不撞名）；V112：寫入「去識別化決策紀錄」，程式功能與 V110 相同；V111 已作廢；V110：去識別化核心升級 DEID_CORE v2（全文掃描只換已知員編、重複套用不會二次反轉；與儀表板 v492、去識別化工具 V18 相同）；V109：匯出人名去識別化（四工具共用 DEID 核心）；舊：2026-11-03；V108：說明書與畫面用語補齊分工約定與「同一次拜訪」；V107：判定規則以督導管理系統儀表板為準（v484），刪 SAT_CUT、臨時點異地離站依同一筆任務配對、刪 APP未讀／任務未完成排除、門檻退回值 0.5 公里；V106：匯出只有一位人員時也附人員彙總（sum0 改 ≥1 人、總計改 ≥2 人才加）；V105：全面用詞中性化——維護者請勿再寫「沒有異常／無異常／非異常」，狀態一律描述事實（未命中樣態、未列入／未計入異常統計、備查）；V104：V104：人員彙總畫面總計列移到有異常人員之後、含各樣態欄，加總邏輯與匯出共用 sumAgg()；V103：人員彙總畫面加總計列（tr.tot，變數 totRow；只算有異常的人）；V102：原始資料檢視拿掉整行彙總，列數改標在判定下拉選項，#asum 只在選未納入（顯示原因）或超過 1500 列（截斷提示）時出現；V101：原始資料檢視的「畫面僅顯示前 1500 列」提示由工具列 #ct 移到原始資料查詢摘要區 #asum 末行（mode===5 內，#ct 清空）；V100：人員彙總、店家排行表頭改兩層分組——「異常樣態（單位：項）」＝各樣態＋樣態合計、「打卡統計（單位：筆）」＝打卡筆數／異常打卡筆數／異常打卡率，分組間加粗分隔線與色底；畫面、靜態 HTML、PDF、Excel（含合併儲存格）同步；店家排行欄序改為 樣態…→打卡筆數→異常打卡筆數→異常打卡率→涉及人數；V99：說明書（網頁說明書全節、匯出附表）更新計數單位與計算方式——項＝樣態、筆＝工作規劃；一筆拜訪到站＋離站都偏移＝2 項／1 筆；新增範例二與「計數單位」列；V98：單位統一——以樣態計算用「項」（卡片、樣態合計、各樣態欄、≤N 項排除、備查項數、逐筆明細／備查明細項數），以工作規劃計算用「筆」（打卡筆數、異常打卡筆數、異常打卡率、工作規劃列數）；V97：打卡異常來源樣態的去重鍵 u 改用對回的工作規劃列序號 pk（不再用「人員＋日期＋店名」），到站偏移與離站偏移各算一筆樣態、不合併；V95：新增「🧩 快照」鈕匯出診斷 JSON（snapshot()）；V94：通路別值去除尾端逗號（chClean）；V93：人員彙總列出僅備查人員；V92：人員彙總備查筆數欄與逐筆明細備查提示；V91：修正鑽取後切頁籤殘留搜尋；V90：備查人員彙總可點人員看備查明細；V89：通路別也從客戶資料依店碼對回；V88：兩段門檻改「超過 N2 才異常」；V87：卡片輸入格放大；V86：時間性卡片變窄、兩段門檻列保證不被擠壓；V85：卡片壓縮、兩段門檻單行、「不處理」改稱「排除」；V84：①備查先放人員彙總（畫面／PDF／HTML／Excel）；②定位偏移、臨時點異地離站改各自獨立的兩段門檻（每人該樣態筆數 ≤N1 不處理、N1＜筆數≤N2 列備查、≥N2 異常；預設 10／30 與 5／15）；③逐筆明細、備查明細、店家排行新增「通路別」「店家型態」（通路別取工作規劃「通路」欄、打卡異常列依店碼對回、處所標「處所」）；V83：新增「GitHub 檢查更新」（做法見下方【GitHub 檢查更新】一節）；V82：處所判定要求店家型態屬「其他類別」（不在 CVS／連鎖超市／傳統通路／量販／即飲型態清單內）且店名含營業處／營業所／商化所，與督導管理系統 isOfficeLikeName 同口徑，新增 OTH_TY／isOth／orgT，套用於不足一分、衛星異常（10/12 前）、同店連打、四小時備查；V81：營業所/課查無者改歸「其他」（原歸「處本部」），與督導管理系統 v416 同口徑；V80：備查項統一稱「四小時備查」（畫面、說明書、報表、Excel 分頁同步）；V79：處所判定改臨時優先（店名含「臨時」者不算處所，逾四小時仍列異常）；V78：四小時備查新增處所（店名含營業處／營業所／商化所，逾四小時不列異常）；V77：匯出時間改成純 YYMMDDhhmm；V76：匯出檔名結尾加匯出時間；V75：ZIP 檔名拿掉「一處一份」等份數字樣；V74：匯出檔名隨對話框選項智能命名；V73：修正匯出對話框選 PDF 時統計／匯出鈕卡住（xSum 誤呼叫已刪的 xPlanArgs）；V72：所有人員欄位一律無視 * 號）
+現行版本：#121（2026-12-18；#121：網頁視覺風格改北部營業處 SKILL 第 8 節（藍黃膠囊、白底兩列標題＋返回／麵包屑、手機底部分頁列），版號改純數字序號，m.html／本機版由 產生程式/make_mobile.py 產生；V120：手機版返回（mvPush／mvBack，MV.hist＋popstate）；V119：手機版排版優化（門檻抽屜 mvSheet、2×2 KPI、篩選收合、吸頂分頁、0 項降噪、營業所列表）；V118：手機版卡片內門檻、手機版門檻預設 0（mvZero／mvTh，標準值 TOL_STD／TOL2_STD）；V117：版面改藍白（比照訪頻追蹤 Sales-visit-count 電腦版）＋新增手機版 #mview（比照訪頻追蹤手機版；body.mobile 切換、cx_view／cx_mtheme；手機版檔只改 DEF_VIEW＝'m' 與 UPD.key）；V116：四小時備查加大買家；V115：DEID_CORE v6（離職星號不保留）；V114：DEID_CORE v5（星號離職人員不再外洩）；V113：DEID_CORE v4（交給外部代號名字改 6 碼，不撞名）；V112：寫入「去識別化決策紀錄」，程式功能與 V110 相同；V111 已作廢；V110：去識別化核心升級 DEID_CORE v2（全文掃描只換已知員編、重複套用不會二次反轉；與儀表板 v492、去識別化工具 V18 相同）；V109：匯出人名去識別化（四工具共用 DEID 核心）；舊：2026-11-03；V108：說明書與畫面用語補齊分工約定與「同一次拜訪」；V107：判定規則以督導管理系統儀表板為準（v484），刪 SAT_CUT、臨時點異地離站依同一筆任務配對、刪 APP未讀／任務未完成排除、門檻退回值 0.5 公里；V106：匯出只有一位人員時也附人員彙總（sum0 改 ≥1 人、總計改 ≥2 人才加）；V105：全面用詞中性化——維護者請勿再寫「沒有異常／無異常／非異常」，狀態一律描述事實（未命中樣態、未列入／未計入異常統計、備查）；V104：V104：人員彙總畫面總計列移到有異常人員之後、含各樣態欄，加總邏輯與匯出共用 sumAgg()；V103：人員彙總畫面加總計列（tr.tot，變數 totRow；只算有異常的人）；V102：原始資料檢視拿掉整行彙總，列數改標在判定下拉選項，#asum 只在選未納入（顯示原因）或超過 1500 列（截斷提示）時出現；V101：原始資料檢視的「畫面僅顯示前 1500 列」提示由工具列 #ct 移到原始資料查詢摘要區 #asum 末行（mode===5 內，#ct 清空）；V100：人員彙總、店家排行表頭改兩層分組——「異常樣態（單位：項）」＝各樣態＋樣態合計、「打卡統計（單位：筆）」＝打卡筆數／異常打卡筆數／異常打卡率，分組間加粗分隔線與色底；畫面、靜態 HTML、PDF、Excel（含合併儲存格）同步；店家排行欄序改為 樣態…→打卡筆數→異常打卡筆數→異常打卡率→涉及人數；V99：說明書（網頁說明書全節、匯出附表）更新計數單位與計算方式——項＝樣態、筆＝工作規劃；一筆拜訪到站＋離站都偏移＝2 項／1 筆；新增範例二與「計數單位」列；V98：單位統一——以樣態計算用「項」（卡片、樣態合計、各樣態欄、≤N 項排除、備查項數、逐筆明細／備查明細項數），以工作規劃計算用「筆」（打卡筆數、異常打卡筆數、異常打卡率、工作規劃列數）；V97：打卡異常來源樣態的去重鍵 u 改用對回的工作規劃列序號 pk（不再用「人員＋日期＋店名」），到站偏移與離站偏移各算一筆樣態、不合併；V95：新增「🧩 快照」鈕匯出診斷 JSON（snapshot()）；V94：通路別值去除尾端逗號（chClean）；V93：人員彙總列出僅備查人員；V92：人員彙總備查筆數欄與逐筆明細備查提示；V91：修正鑽取後切頁籤殘留搜尋；V90：備查人員彙總可點人員看備查明細；V89：通路別也從客戶資料依店碼對回；V88：兩段門檻改「超過 N2 才異常」；V87：卡片輸入格放大；V86：時間性卡片變窄、兩段門檻列保證不被擠壓；V85：卡片壓縮、兩段門檻單行、「不處理」改稱「排除」；V84：①備查先放人員彙總（畫面／PDF／HTML／Excel）；②定位偏移、臨時點異地離站改各自獨立的兩段門檻（每人該樣態筆數 ≤N1 不處理、N1＜筆數≤N2 列備查、≥N2 異常；預設 10／30 與 5／15）；③逐筆明細、備查明細、店家排行新增「通路別」「店家型態」（通路別取工作規劃「通路」欄、打卡異常列依店碼對回、處所標「處所」）；V83：新增「GitHub 檢查更新」（做法見下方【GitHub 檢查更新】一節）；V82：處所判定要求店家型態屬「其他類別」（不在 CVS／連鎖超市／傳統通路／量販／即飲型態清單內）且店名含營業處／營業所／商化所，與督導管理系統 isOfficeLikeName 同口徑，新增 OTH_TY／isOth／orgT，套用於不足一分、衛星異常（10/12 前）、同店連打、四小時備查；V81：營業所/課查無者改歸「其他」（原歸「處本部」），與督導管理系統 v416 同口徑；V80：備查項統一稱「四小時備查」（畫面、說明書、報表、Excel 分頁同步）；V79：處所判定改臨時優先（店名含「臨時」者不算處所，逾四小時仍列異常）；V78：四小時備查新增處所（店名含營業處／營業所／商化所，逾四小時不列異常）；V77：匯出時間改成純 YYMMDDhhmm；V76：匯出檔名結尾加匯出時間；V75：ZIP 檔名拿掉「一處一份」等份數字樣；V74：匯出檔名隨對話框選項智能命名；V73：修正匯出對話框選 PDF 時統計／匯出鈕卡住（xSum 誤呼叫已刪的 xPlanArgs）；V72：所有人員欄位一律無視 * 號）
 改版必做：六處版號一起改——①檔名 ②<title> ③畫面 h1 的 #ver ④程式 const VER（匯出檔名用）⑤檔案最上方的「版本紀錄」註解（只記在那裡，不放在網頁畫面上）⑥本註解。使用者很在意版號，不要漏。（GitHub 檢查更新靠 ④ const VER 轉成數字 VERN 與 GitHub 檔名比對，④ 沒改，使用者會一直被提示已經下載過的版本；工具檔名前綴要與 UPD.key 一致，見【GitHub 檢查更新】。）
 ================================================================
 【用途】督導／營業處檢核業務員（訪員）打卡異常。單檔 HTML、純前端、檔案只在瀏覽器內算、不上傳。異常分類以「督導管理系統_執行追蹤儀表板」為準（V107 起定調，目前對齊 v484）：儀表板＝判定規則本身（不設任何容錯）；本工具＝儀表板判定＋各種門檻（每人容許項數、兩段門檻、備查）。【分工約定，使用者定調、不可擅改】本工具不得自創判定規則；規則要改，先改儀表板（classifyCheckinAnomaly／classifyOverlap／abnormalSatHit／isExcludedFromAbnormalAudit／gpsAuditRows／svPairTempStartEndRecords），本工具再照著改；改完用同一批資料、卡片容錯全填 0 跑一次，逐筆應與儀表板「異常打卡檢核」相同。
@@ -142,7 +143,9 @@ V84 備查與明細強化：①備查（畫面備查檢視、PDF／靜態 HTML �
 -->
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>打卡異常檢核（線上版）V120</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0058a3">
+<title>打卡異常檢核（線上版）#121</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -737,9 +740,169 @@ body.mobile main{display:none!important}
 body.noscroll{overflow:hidden}
 /* V120 返回鈕（分頁列最左、吸頂） */
 #mview .mback{flex:0 0 auto;border:0;border-radius:99px;padding:7px 13px;font-size:14px;font-weight:900;background:var(--ink);color:var(--bg);white-space:nowrap;box-shadow:0 3px 10px -4px rgba(0,0,0,.5)}
+/* ===================== #121 網頁視覺風格（北部營業處 SKILL 第 8 節；基準頁：全聯A級點每週巡補回報） =====================
+   主色藍 #0058a3／強調黃 #ffdb00；膠囊按鈕、灰底圓角卡片、白底 sticky 雙列標題；主畫面不可用 color-mix（截圖） */
+:root{--blue:#0058a3;--blue2:#004f93;--yel:#ffdb00;--ink:#111;--mu2:#767676;--gray:#f5f5f5;--line:#dfdfdf;--red:#cc0008;--grn:#0a8a00;--org:#b35c00;
+ --bg:#fff;--card:#fff;--tx:#111;--mu:#484848;--bd:#dfdfdf;--ac:#0058a3;--ac2:#004f93;--hd:#f5f5f5;--grad:#0058a3;
+ --ok:#0058a3;--okb:rgba(0,88,163,.35);--okg:rgba(0,88,163,.08);--am:#cc0008;--amb:rgba(204,0,8,.45);--amg:rgba(204,0,8,.06);--g1:#0058a3;--g2:#004f93;--g3:#111}
+body{background:#fff;color:var(--ink);font:15px/1.55 "Noto Sans TC","Microsoft JhengHei",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:none;margin:0;padding:0 0 60px}
+h1,h2,h3{letter-spacing:-.02em}
+input,select{border-color:var(--line);border-radius:10px}
+button{border-radius:64px;border-color:var(--line);font-weight:700}
+button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+/* 頂部：白底 sticky 兩列 */
+.hdr{position:sticky;top:0;z-index:30;background:#fff;color:var(--ink);border-bottom:1px solid var(--line);padding:0;display:block}
+.hdr .bar1{display:flex;align-items:center;gap:12px;padding:12px 32px;flex-wrap:wrap}
+.hdr .bar2{display:flex;align-items:center;gap:10px;padding:2px 32px 10px;flex-wrap:wrap}
+.hdr h1{font-size:1.15rem;font-weight:800;margin:0;color:var(--ink);white-space:nowrap}
+.hdr .ver{background:var(--yel);color:var(--ink);font-weight:800;font-size:.72rem;border-radius:99px;padding:3px 10px}
+.hdr .hsub,.hdr .meta{color:var(--mu2);font-size:.8rem;font-weight:400}
+.hdr .sp{flex:1}
+.hdr .hbtn,#mbtn,#ubtn{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:64px;padding:6px 14px;font-size:.85rem;font-weight:700}
+.hdr .hbtn:hover,#mbtn:hover,#ubtn:hover{background:#fff;border-color:var(--ink)}
+.hdr #mobbtn{border:2px solid var(--ink);background:var(--yel);color:var(--ink);font-weight:800}
+.hdr .nav{display:flex;gap:6px;flex-wrap:wrap}
+.hdr .nav button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:64px;padding:7px 16px;font-weight:700;font-size:.85rem;margin:0;box-shadow:none}
+.hdr .nav button:hover{border-color:var(--ink);background:#fff}
+.hdr .nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+body:has(#out[style*="none"]) .hdr .nav{display:none}
+.back,#bk{border:0!important;background:var(--blue)!important;color:#fff!important;border-radius:64px;padding:7px 16px;font-weight:700;font-size:.85rem}
+#bk:disabled{background:#cfd8e3!important;cursor:default}
+.crumb{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:.85rem;color:var(--mu2)}.crumb b{color:var(--ink)}.crumb i{font-style:normal;color:#bbb;margin:0 2px}
+#upd{margin:12px 32px 0;background:#fffbe0;border:1px solid var(--yel);border-radius:16px}
+#upd button.p{background:var(--blue);border-color:var(--blue)}
+/* 卡片：灰底無框、圓角 16 */
+.card{margin:14px 32px;background:var(--gray);border:0;border-radius:16px;box-shadow:none;padding:14px 18px}
+.mu{color:var(--mu2)}
+a{color:var(--blue)}
+/* 上傳區 */
+.up label{color:var(--ink);font-weight:800}
+.drop{border:2px dashed #b9c9dc;background:#fff;border-radius:16px;color:var(--mu)}
+.dz:not(.has):hover .drop{border-color:var(--blue);background:#fff}
+.dz.over .drop{border:2px solid var(--blue);background:#e8eef6;box-shadow:0 0 0 4px rgba(0,88,163,.15)}
+.dz.has .drop{border:2px solid var(--blue);background:#e8eef6}
+.dz.miss .drop{border:2px dashed #e89a9d;background:#fde7e8}
+.dz.hit .drop{box-shadow:0 0 0 4px rgba(0,88,163,.25)}
+.drop button{border:1px solid var(--blue);color:var(--blue);background:#fff;border-radius:64px}
+.drop button:hover{background:var(--blue);color:#fff}
+.bd.ok{background:#e3f4e1;color:var(--grn);border-color:transparent}
+.bd.no{background:#fde7e8;color:var(--red);border-color:transparent}
+#fx>div{color:var(--org)}#fx>div::before{background:var(--org)}
+#siteinfo{color:var(--mu);font-weight:600}
+/* KPI 卡片區 */
+.kg>div{background:#fff;border:0;border-radius:16px;box-shadow:none}
+.gh b{color:var(--ink);font-weight:800}
+.gs{background:var(--yel);color:var(--ink)}
+.kpi{background:#fff;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;transition:transform .15s,box-shadow .15s}
+.kpi .kv b{font-weight:800;letter-spacing:-.02em}
+.kpi .kpp{background:#e8eef6;color:var(--blue)}
+.kpi.z .kv b{color:#bbb}
+.kpi .tlr,.kpi .tl2{color:var(--mu);background:var(--gray)}
+.kpi input.tl{border-color:var(--line)}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 10px 24px -12px rgba(0,0,0,.35)}
+.kpi.on{background:#fffbe0;box-shadow:0 0 0 2px var(--ink)}
+.kpi.on .kn::after{color:var(--ink)}
+.kpi.rf{background:var(--gray);border-style:dashed}
+/* 工具列 */
+.tbg{background:#fff;border:0;border-radius:16px}
+.tbg::before{color:var(--mu);border-right-color:var(--line)}
+.tv{gap:6px}
+.tv button,#atabs button{border:1px solid var(--line);border-radius:64px!important;margin-left:0!important;color:var(--ink);background:#fff;box-shadow:none}
+.tv button:hover:not(.on),#atabs button:hover:not(.on){border-color:var(--ink);background:#fff}
+.tv button.on,#atabs button.on{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:none}
+#atabs{gap:6px}
+.to button{border:1px solid var(--blue);color:var(--blue);background:#fff;border-radius:64px}
+.to button:hover:not(:disabled){background:var(--blue);color:#fff}
+/* 表格：白底表頭＋粗黑底線、第一欄凍結 */
+.tw{border-radius:16px}
+th{background:#fff;color:var(--mu)}
+#tb,#rs{border:1px solid var(--line);background:#fff;border-radius:0}
+#tb th,#rs th{background:#fff;color:var(--mu);border-color:var(--line);border-bottom:2px solid var(--ink);font-weight:800;font-size:.8rem}
+#tb td,#rs td{border-color:var(--line)}
+#tb th.g1{background:#e8eef6;color:var(--blue)}#tb th.g2{background:#fffbe0;color:var(--ink)}#tb th.g3{background:var(--gray);color:var(--mu)}
+#tb tr.h2 th.s1{background:#f3f7fb}#tb tr.h2 th.s2{background:#fffdf0}
+#tb th.gb,#tb td.gb{border-left:2px solid var(--ink)}
+#tb tbody tr:hover td,#tb tr.cl:hover td,#tb tr:hover td{background:#f7f9fc}
+#tb tr.tot td,#rs tr.tt td{background:var(--gray);color:var(--ink);font-weight:800}
+#tb tr>:first-child{position:sticky;left:0;background:#fff;z-index:1}#tb thead tr>:first-child{z-index:3}
+#tb tr.tot>:first-child{background:var(--gray)}
+#rs caption{color:var(--ink)}
+#rfl{color:var(--blue)!important}
+/* 匯出對話框、說明書：白底＋藍黃 */
+.dlg,dialog.dl{border-radius:16px;border-color:var(--line)}
+.xhd{background:#fff;border-bottom:1px solid var(--line)}
+.xdlg .xhd h2{color:var(--ink)}.xdlg .xhd .mu{color:var(--mu2)}.xdlg .xcl{color:var(--mu)}.xdlg .xcl:hover{background:var(--gray);color:var(--ink)}
+.xph{background:var(--gray);color:var(--ink)}
+.xr.act{background:#e8eef6;box-shadow:inset 3px 0 0 var(--blue)}
+.seg{border-radius:64px;border-color:var(--line)}.seg span{border-radius:64px}
+.xdlg .seg input:checked+span,.seg input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:none}
+.xdlg .xcr .kg2{border:0;background:var(--gray);border-radius:16px}
+.xdlg .xcr .kg2 .kh{background:var(--yel);color:var(--ink)}
+.xdlg .xcr .kg2 .ck span{border:2px dashed #c9c9c9;color:var(--mu);border-radius:64px}
+.xdlg .xcr .kg2 .ck span::before{border-color:#bbb}
+.xdlg .xcr .kg2 .ck:hover span{background:#fff;border-color:var(--ink)}
+.xdlg .xcr .kg2 .ck input:checked+span{border:2px solid var(--blue);background:#e8eef6;color:var(--ink)}
+.xdlg .xcr .kg2 .ck input:checked+span::before{border-color:var(--blue);background:var(--blue)}
+.xact button{border-radius:64px}
+.dl .da .go,.xact button.go,#xgo{background:var(--blue);border-color:var(--blue);color:#fff}
+.man .mh{background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}.man .mh .mu{color:var(--mu2)}.man .mx{color:var(--mu)}
+.man details{border:0;background:var(--gray);border-radius:16px}
+.man th{background:#fff;color:var(--mu);border-bottom:2px solid var(--ink)}
+/* 線上版密碼畫面 */
+.pwgate{background:var(--blue)}
+.pwcard{border-radius:16px}
+.pwcard input[type=password]{border:2px solid var(--line);border-radius:64px}
+.pwgo{background:var(--blue);border-radius:64px}
+.sitetoast{background:var(--ink);border-radius:64px}
+@media (max-width:900px){.hdr .bar1,.hdr .bar2{padding-left:14px;padding-right:14px}.card{margin:12px 14px}}
+@media print{.hdr{position:static}.hdr .bar2,.hdr .nav{display:none}}
+/* ===== #121 手機版（#mview）：同一套藍黃配色、預設淺色、底部固定分頁列、返回鈕在最上方 ===== */
+#mview,#mview[data-theme="light"]{--bg:#f5f5f5;--bg2:#fff;--card:#fff;--ink:#111;--sub:#767676;--line:#dfdfdf;
+ --a1:#0058a3;--a2:#004f93;--a3:#004f93;--accent:#0058a3;--blue:#0058a3;
+ --okbg:#e3f4e1;--warnbg:#fff1d6;--badbg:#fde7e8;--accbg:#e8eef6;--bluebg:#e8eef6;
+ --ok-ink:#0a8a00;--warn-ink:#b35c00;--bad-ink:#cc0008;--acc-ink:#0058a3;--blue-ink:#0058a3;--shadow:none;
+ font:16px/1.55 "Noto Sans TC","Microsoft JhengHei",Arial,sans-serif;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+body.mobile.mlight,body.mobile{background:#f5f5f5}
+#mview[data-theme="dark"]{--bg:#121317;--bg2:#1c1d24;--card:#1a1b21;--ink:#f2f2f6;--sub:#9a9cab;--line:#2c2e38}
+#mview .mhead{position:sticky;top:0;z-index:40;background:#fff;color:var(--ink);padding:10px 14px 8px;border-bottom:1px solid var(--line);overflow:visible}
+#mview[data-theme="dark"] .mhead{background:var(--card)}
+#mview .mhead::before,#mview .mhead::after{display:none}
+#mview .mhead h1{color:var(--ink);font-size:1.1rem;font-weight:800;letter-spacing:-.01em}
+#mview .mhead h1 small{background:var(--yel);color:var(--ink);font-weight:800}
+#mview .msub,#mview #mv-meta{color:var(--sub);font-size:.75rem;opacity:1}
+#mview .theme{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:64px;min-height:40px;min-width:44px}
+#mview #mv-desk{border:2px solid var(--ink);background:var(--yel);color:var(--ink);font-weight:800}
+#mview .hbtns{flex-direction:row}
+#mview .mbk{margin-top:8px;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none}#mview .mbk:empty{display:none}
+#mview .mback{background:var(--blue);color:#fff;border-radius:64px;min-height:44px;padding:8px 16px;font-size:.9rem;font-weight:800;box-shadow:none}
+#mview .wrap{margin:12px auto 0;padding:0 14px 10px}
+#mview .bar1{border:0;border-radius:16px;box-shadow:none}
+#mview .mtabs{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--card);box-shadow:none;display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding:0 0 env(safe-area-inset-bottom,0px);overflow:visible}
+#mview .mtab,#mview .mtab.on{flex:none;border:0;border-radius:0;min-height:58px;padding:6px 2px;background:transparent;color:var(--sub);font-size:.78rem;line-height:1.2;display:flex;flex-direction:column;justify-content:center;gap:2px;box-shadow:none}
+#mview .mtab::before{width:8px;height:8px;background:var(--c)}
+#mview .mtab .n{font-size:.68rem;background:var(--bg);color:var(--sub);padding:0 6px}
+#mview .mtab.on{color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
+#mview .mtab.on::before{background:var(--blue)}
+#mview .mtab.on .n{background:#e8eef6;color:var(--blue)}
+#mview details.sec,#mview details.office{border:0;border-radius:16px;box-shadow:none}
+#mview details.sec::before{display:none}
+#mview summary .badge{border-radius:64px;background:var(--blue)}
+#mview .mk,#mview .kst,#mview .ring{border:0;border-radius:14px;background:var(--gray)}
+#mview[data-theme="dark"] .mk,#mview[data-theme="dark"] .kst{background:var(--bg2)}
+#mview .kst:first-child{grid-column:1/-1;background:var(--blue)}#mview .kst:first-child .t,#mview .kst:first-child .s,#mview .kst:first-child .v{color:#fff}
+#mview .btn{border-radius:64px;min-height:44px}
+#mview .btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#mview select,#mview input[type=search]{min-height:44px;border-radius:12px}
+#mview .pill{border-radius:64px;background:#e8eef6;color:var(--blue)}#mview .pill button{background:var(--blue)}
+#mview .tag{border-radius:64px}
+#mview .obar i{background:var(--blue)}
+#mview mark{background:var(--yel)}
+#mv-top{bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--blue);border-radius:50%}
+#mview .shbox{border-radius:16px 16px 0 0}
 </style>
 </head><body><main>
-<header class="hdr"><h1>🕵️ 打卡異常檢核工具</h1><span class="ver" id="ver">V120</span><span class="hsub">🔒 檔案只在瀏覽器內計算，不上傳</span><span class="sp"></span><button type="button" id="mbtn" title="點擊開啟說明書：全部異常樣態怎麼判定">📖 說明書</button><button type="button" id="ubtn" data-shot-skip title="立即到 GitHub 查有沒有新版">🔄 檢查更新</button><button type="button" id="mobbtn" class="hbtn" data-shot-skip title="改用手機版畫面（手機上會自動使用）">📱 手機版</button><button type="button" id="lockbtn" class="hbtn" data-shot-skip title="清除這台裝置記住的密碼">🔐 登出</button></header>
+<header class="hdr"><div class="bar1"><h1>打卡異常檢核工具</h1><span class="ver" id="ver">#121</span><span class="meta" id="hmeta">產出 2026/12/18 12:30</span><span class="hsub">🔒 檔案只在瀏覽器內計算，不上傳</span><span class="sp"></span><button type="button" id="mbtn" title="點擊開啟說明書：全部異常樣態怎麼判定">📖 說明書</button><button type="button" id="ubtn" data-shot-skip title="立即到 GitHub 查有沒有新版">🔄 檢查更新</button><button type="button" id="lockbtn" class="hbtn" data-shot-skip title="清除這台裝置記住的密碼">🔐 登出</button><button type="button" id="mobbtn" class="hbtn" data-shot-skip title="改用手機版畫面（手機上會自動使用）">📱 手機版</button><div class="nav" id="hnav"><button id="m1" class="on">人員彙總</button><button id="m2">逐筆明細</button><button id="m4" title="不分人員，看哪些店家最常發生異常樣態">店家排行</button><button id="m3" title="未列入異常統計，僅供檢視：四小時備查（量販／即飲通路、營業處／營業所／商化所逾四小時）、定位偏移備查、臨時點異地離站備查；先看人員彙總再看明細">備查</button><button id="m5" title="逐列查看載入的原始資料，以及每列被判定為納入／未納入／命中哪個樣態，供複驗比對">原始資料</button></div></div><div class="bar2"><button id="bk" class="back" type="button" disabled title="返回上一層（Esc）">← 返回</button><div class="crumb" id="crumb"><b>打卡異常檢核</b></div></div></header>
 <div id="upd" data-shot-skip></div>
 
 <div class="card up">
@@ -761,8 +924,8 @@ body.noscroll{overflow:hidden}
 <div id="out" style="display:none">
  <div class="card"><div id="kp"></div></div>
  <div class="card">
-  <div class="row tbar"><div class="tbg tf" data-l="篩選"><select id="br"></select><select id="of"></select><input id="sp" list="spl" placeholder="業務員（可選可輸入）" autocomplete="off" style="width:170px" title="選擇或輸入業務員姓名；清空＝全部"><datalist id="spl"></datalist><button id="bk" type="button" style="display:none;font-weight:700;background:var(--ac);color:#fff;border-color:var(--ac)" title="返回上一層（Esc）"></button><input id="q" placeholder="搜尋人員／店家／店碼" size="22"></div>
-   <div class="tbg tv" data-l="檢視"><button id="m1" class="on">人員彙總</button><button id="m2">逐筆明細</button><button id="m4" title="不分人員，看哪些店家最常發生異常樣態">店家排行</button><button id="m3" title="未列入異常統計，僅供檢視：四小時備查（量販／即飲通路、營業處／營業所／商化所逾四小時）、定位偏移備查、臨時點異地離站備查；先看人員彙總再看明細">備查</button><button id="m5" title="逐列查看載入的原始資料，以及每列被判定為納入／未納入／命中哪個樣態，供複驗比對">原始資料</button></div><div class="tbg to" data-l="輸出"><button id="xr" title="匯出 PDF／靜態 HTML／Excel（可挑格式、異常樣態、營業處／所／人員）">匯出</button><button id="shot" type="button" title="把主畫面截圖並複製到剪貼簿（可直接貼到 Line／Teams／Word）">📸 截圖</button><button id="ghbtn" type="button" title="產生加密的 data.json，上傳到 GitHub 的 abnormal-data 網站，大家打開網頁就會看到最新資料">🌐 產生 GitHub 資料檔</button><button id="snap" type="button" title="匯出診斷快照（JSON）：統計設定、各人員彙總，以及重點人員（搜尋框選的人，或自動挑出筆數與不重複打卡差很多者）的原始資料，供除錯比對；檔案只存在本機，不會上傳">🧩 快照</button></div><a id="rfl" style="display:none;cursor:pointer;font-weight:700;color:var(--ac);text-decoration:underline;white-space:nowrap;align-self:center"></a><span id="ct" class="mu"></span></div>
+  <div class="row tbar"><div class="tbg tf" data-l="篩選"><select id="br"></select><select id="of"></select><input id="sp" list="spl" placeholder="業務員（可選可輸入）" autocomplete="off" style="width:170px" title="選擇或輸入業務員姓名；清空＝全部"><datalist id="spl"></datalist><input id="q" placeholder="搜尋人員／店家／店碼" size="22"></div>
+   <div class="tbg to" data-l="輸出"><button id="xr" title="匯出 PDF／靜態 HTML／Excel（可挑格式、異常樣態、營業處／所／人員）">匯出</button><button id="shot" type="button" title="把主畫面截圖並複製到剪貼簿（可直接貼到 Line／Teams／Word）">📸 截圖</button><button id="ghbtn" type="button" title="產生加密的 data.json，上傳到 GitHub 的 abnormal-data 網站，大家打開網頁就會看到最新資料">🌐 產生 GitHub 資料檔</button><button id="snap" type="button" title="匯出診斷快照（JSON）：統計設定、各人員彙總，以及重點人員（搜尋框選的人，或自動挑出筆數與不重複打卡差很多者）的原始資料，供除錯比對；檔案只存在本機，不會上傳">🧩 快照</button></div><a id="rfl" style="display:none;cursor:pointer;font-weight:700;color:var(--ac);text-decoration:underline;white-space:nowrap;align-self:center"></a><span id="ct" class="mu"></span></div>
   <div id="au" class="row" style="display:none;margin-top:8px;gap:8px 14px"><b>原始資料查詢</b><span id="atabs"></span><select id="ast"><option value="">全部判定</option><option value="out">未納入</option><option value="ok">納入・未命中樣態</option><option value="hit">有異常（顯示中）</option><option value="hid">有異常（排除值隱藏）</option><option value="ref">備查</option></select><span class="mu">點任一列展開該筆全部原始欄位；受上方營業處／營業所／搜尋篩選</span><div id="asum" class="mu" style="flex-basis:100%;line-height:1.7"></div></div>
   <div class="tw" id="rsw" style="margin-top:8px;display:none"><table id="rs"></table></div><div class="tw" style="margin-top:8px"><table id="tb"></table></div>
  </div>
@@ -770,9 +933,9 @@ body.noscroll{overflow:hidden}
 </main>
 <!-- V117 手機版檢視：手機（寬度 ≤ 720px）自動顯示；電腦上可按「📱 手機版」切換 -->
 <section id="mview" class="hidden">
-  <div class="mhead"><div class="hrow"><h1>🕵️ 打卡異常檢核 <small id="mv-ver"></small></h1>
-    <div class="hbtns"><button class="theme" id="mv-theme" type="button" title="切換深色/淺色">🌙</button><button class="theme" id="mv-desk" type="button" title="改用電腦版畫面">🖥️</button></div></div>
-    <div class="msub" id="mv-meta"></div></div>
+  <div class="mhead"><div class="hrow"><h1>打卡異常檢核 <small id="mv-ver"></small></h1>
+    <div class="hbtns"><button class="theme" id="mv-theme" type="button" title="切換深色/淺色">🌙</button><button class="theme" id="mv-desk" type="button" title="改用電腦版畫面">💻 電腦版</button></div></div>
+    <div class="msub" id="mv-meta"></div><div class="mbk" id="mv-bk"></div></div>
   <div class="mtabs" id="mv-tabs"></div>
   <div class="wrap">
     <div class="bar1" id="mv-bar"></div>
@@ -1044,7 +1207,7 @@ body.noscroll{overflow:hidden}
 </dialog>
 <script>
 const CATS=[['不足一分','#d97706'],['逾四小時','#dc2626'],['時間重疊','#9333ea'],['隔三小時','#0891b2'],['同店連打','#ea580c'],['衛星訊號異常','#2563eb'],['定位偏移','#7c3aed'],['臨時點異地離站','#be185d']];
-const VER='V120';
+const VER='121';
 /* ===== 去識別化核心 DEID（DEID_CORE v6（v5：值開頭的星號（離職人員，*姓名-員編、＊姓名）先拿掉再判斷——v4 以前整格原樣輸出，真名真員編外洩；v6：使用者「不用保留星號、重要的是在職的人」→ 輸出不再保留星號；v2：全文掃描只換已知員編、可重複套用；v3 已作廢；v4：代號名字改 6 碼，保證不撞名）；四個工具共用同一段，修改任何一處都要四個工具同步，並確認同一人在各工具代號相同） =====
    訪員＝「姓名-純數字員編」（使用者定義；與儀表板 isStaffCode 一致），其餘一律非訪員。
    模式 ext（交給外部）：訪員→「訪員＋假員編後 6 碼-假員編」（v4：原為末三碼，只有 1,000 種、368 人就有 48 組撞名，儀表板依姓名對員編的功能〔店家歸屬等〕會對錯人；改 6 碼後名字與假員編一對一，一定不撞）（假員編＝9 開頭 7 碼，由 SALT＋真員編雜湊，碰撞依員編排序遞補）；
@@ -1424,7 +1587,7 @@ function drill(q){NAV={m:mode,q:$('q').value};$('q').value=q;mode=2;modeUi();vie
 /* 離開鑽取狀態（點其他檢視頁籤）：還原進入鑽取前的搜尋字串，避免搜尋框殘留人員／店碼而讓其他頁籤只剩一筆 */
 function leave(){while(NAV&&NAV.nav)NAV=NAV.nav;if(NAV)$('q').value=NAV.q;NAV=null;RSP=''}
 function goBack(){if(!NAV)return;const n=NAV;NAV=n.nav||null;RSP='';if(n.m===3)RSEL=n.rs||new Set();$('q').value=n.q;mode=n.m;modeUi();view()}
-function modeUi(){const bk=$('bk');if(bk){bk.style.display=NAV&&(mode===2||(mode===3&&RSP))?'':'none';if(NAV)bk.textContent='← 返回'+({1:'人員彙總',2:'逐筆明細',3:'備查人員彙總',4:'店家排行'}[NAV.m]||'上一層')}$('m4').className=mode===4?'on':'';$('m1').className=mode===1?'on':'';$('m2').className=mode===2?'on':'';$('m3').className=mode===3?'on':'';$('m5').className=mode===5?'on':'';$('au').style.display=mode===5?'':'none'}
+function modeUi(){const bk=$('bk'),MN={1:'人員彙總',2:'逐筆明細',3:'備查',4:'店家排行',5:'原始資料'};if(bk){const can=!!(NAV&&(mode===2||(mode===3&&RSP)));bk.disabled=!can;bk.textContent=can?'← 返回'+({1:'人員彙總',2:'逐筆明細',3:'備查人員彙總',4:'店家排行'}[NAV.m]||'上一層'):'← 返回'}const cr=$('crumb');if(cr)cr.innerHTML='<span>打卡異常檢核</span><i>›</i>'+(NAV?`<span>${MN[NAV.m]||''}</span><i>›</i><b>${esc(NAV.q||'')||MN[mode]}</b>`:`<b>${MN[mode]||''}</b>`);$('m4').className=mode===4?'on':'';$('m1').className=mode===1?'on':'';$('m2').className=mode===2?'on':'';$('m3').className=mode===3?'on':'';$('m5').className=mode===5?'on':'';$('au').style.display=mode===5?'':'none'}
 $('m4').onclick=()=>{leave();mode=4;modeUi();view()};$('m5').onclick=()=>{leave();mode=5;modeUi();view()};$('ast').onchange=()=>view();
 $('m1').onclick=()=>{leave();mode=1;modeUi();view()};$('m2').onclick=()=>{leave();mode=2;modeUi();view()};$('m3').onclick=()=>{leave();mode=3;RSEL=new Set();modeUi();view()};
 $('bk').onclick=goBack;$('q').oninput=()=>{NAV=null;RSP='';view()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&NAV&&(mode===2||(mode===3&&RSP))&&$('xd').style.display==='none'&&!document.querySelector('dialog[open]')&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||''))goBack()});$('br').onchange=()=>{buildOf('');view()};$('of').onchange=()=>{buildSp();view()};$('sp').oninput=()=>{const v=($('sp').value||'').trim();if(!v||SPM[v])view()};
@@ -1888,7 +2051,7 @@ function siteApply(p){SITE_INFO=p;plan=siteRows(p.t.plan);anom=siteRows(p.t.anom
  for(const c in t)cust[c]=Object.entries(t[c]).sort((a,b)=>b[1]-a[1])[0][0];
  analyze();
  $('st').textContent=`資料更新：${p.createdAt}｜工作規劃 ${plan.length.toLocaleString()} 筆（${span||'—'}）｜打卡異常 採用 ${nA.toLocaleString()}／${anom.length.toLocaleString()} 筆`+(nAx?`（${nAx} 筆無到站打卡已排除）`:'')+`｜對照：使用者 ${Object.keys(users).length}／客戶資料 ${Object.keys(cust).length} 人`;
- const si=$('siteinfo');if(si)si.innerHTML=`🌐 線上版｜資料更新 <b>${esc(p.createdAt)}</b>｜來源：${esc(Object.values(p.files||{}).join('、'))}`;
+ const hm=$('hmeta');if(hm)hm.textContent=`資料截至 ${p.createdAt}｜產出 2026/12/18 12:30`;const si=$('siteinfo');if(si)si.innerHTML=`🌐 線上版｜資料更新 <b>${esc(p.createdAt)}</b>｜來源：${esc(Object.values(p.files||{}).join('、'))}`;
  mvRender()}
 function siteToast(m){const d=document.createElement('div');d.className='sitetoast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
 function siteGate(e){return new Promise(ok=>{const ov=document.createElement('div');ov.className='pwgate';
@@ -1964,7 +2127,7 @@ const mvThTag=c=>{const a=TOL[c]||0,b=TOL2[c]||0;return SP2.includes(c)?`≤${a}
 const mvThSum=()=>{const n=Object.keys(TOL).filter(k=>TOL[k]).length+Object.keys(TOL2).filter(k=>TOL2[k]).length;return n?`已設 ${n} 項`:'全部 0'};
 function mvHero(){const m=[];if(span)m.push(span.replace(/^\d{4}-(\d\d)-(\d\d)～\d{4}-(\d\d)-(\d\d)$/,'$1/$2～$3/$4'));if(AP.length)m.push('規劃 '+AP.filter(r=>!r.why).length.toLocaleString()+' 筆');if(nA)m.push('打卡異常 '+nA.toLocaleString()+' 筆');
  if(SITE_MODE&&SITE_INFO)m.push('更新 '+String(SITE_INFO.createdAt).slice(5));if(!m.length)m.push('🔒 檔案只在瀏覽器內計算，不上傳');
- $('mv-meta').textContent=m.join('｜');$('mv-ver').textContent=VER}
+ $('mv-meta').textContent=m.join('｜');$('mv-ver').textContent='#'+VER}
 function mvBar(){const bar=$('mv-bar');if(!mvHas()){bar.innerHTML='<div class="fbx"><b>📥 第一步：在下方選擇檔案</b><div class="fsub">至少需要 ① 工作規劃；② 打卡異常建議一起放，③ 選填。選好就自動判定。</div></div>';return}
  const all=res.concat(refRes),bs=[...new Set(all.map(r=>r.b).filter(Boolean))].sort((a,c)=>bOrd(a)-bOrd(c)||(a<c?-1:1));if(!bs.includes(MV.b))MV.b='';
  const os=[...new Set(all.filter(r=>!MV.b||r.b===MV.b).map(r=>r.o).filter(Boolean))].sort();if(!os.includes(MV.o))MV.o='';
@@ -1996,14 +2159,14 @@ function mvOv(rows,refs){const base=AP.filter(r=>!r.why&&mvF(r)),den=base.length
 const mvF=r=>(!MV.b||r.b===MV.b)&&(!MV.o||r.o===MV.o)&&(!MV.s||r.s===MV.s)&&(!MV.q||(r.s+r.n+(r.c||'')).includes(MV.q));
 const mvPct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'–';
 function mvData(){const rows=res.filter(mvF),refs=refRes.filter(mvF);return{rows,refs}}
-function mvTabs(){const T=$('mv-tabs');if(!mvHas()){T.style.display='none';MV.tab='up';return}T.style.display='';
+function mvTabs(){const T=$('mv-tabs');if(!mvHas()){T.style.display='none';MV.tab='up';$('mv-bk').innerHTML='';return}T.style.display='';
  const{rows,refs}=mvData(),np=new Set(rows.map(r=>r.s)).size,ns=new Set(rows.map(r=>r.c)).size;
  const L=[['ov','總覽','#8b3cf0',''],['ps','人員','#3a86ff',np],['rec','明細','#ff5a5f',rows.length],['st','店家','#ffa41b',ns],['ref','備查','#9a9cab',refs.length],['up','資料','#2ec4b6','']];
  const TN={ov:'總覽',ps:'人員',rec:'明細',st:'店家',ref:'備查',up:'資料'},H=MV.hist||[],pv=H[H.length-1];
- T.innerHTML=(pv?`<button class="mback" type="button" id="mv-back" title="回到上一個畫面（手機返回鍵也可以）">← 返回${TN[pv.tab]||''}</button>`:'')+L.map(([k,t,c,n])=>`<button class="mtab${MV.tab===k?' on':''}" data-k="${k}" style="--c:${c}" type="button">${t}${n!==''?`<span class="n">${n.toLocaleString()}</span>`:''}</button>`).join('');
- T.querySelectorAll('.mtab').forEach(b=>b.onclick=()=>{if(b.dataset.k===MV.tab)return;mvPush();MV.tab=b.dataset.k;MV.lim=120;mvTabs();mvBody();window.scrollTo({top:$('mv-tabs').offsetTop-8,behavior:'smooth'})});
+ $('mv-bk').innerHTML=pv?`<button class="mback" type="button" id="mv-back" title="回到上一個畫面（手機返回鍵也可以）">← 返回${TN[pv.tab]||''}</button>`:'';T.innerHTML=L.map(([k,t,c,n])=>`<button class="mtab${MV.tab===k?' on':''}" data-k="${k}" style="--c:${c}" type="button">${t}${n!==''?`<span class="n">${n.toLocaleString()}</span>`:''}</button>`).join('');
+ T.querySelectorAll('.mtab').forEach(b=>b.onclick=()=>{if(b.dataset.k===MV.tab)return;mvPush();MV.tab=b.dataset.k;MV.lim=120;mvTabs();mvBody();window.scrollTo({top:0,behavior:'smooth'})});
  const bk=$('mv-back');if(bk)bk.onclick=()=>mvBack();
- const on=T.querySelector('.mtab.on');if(on&&on.scrollIntoView)on.scrollIntoView({inline:'nearest',block:'nearest'})}
+ }
 function mvPills(){return''} /* V119：已選條件改在篩選列以標籤顯示 */
 /* V120 返回：每次切換分頁、點卡片／人員／店家／營業所鑽取前，記下目前畫面（分頁＋篩選＋捲動位置）；
    「← 返回」鈕或手機的返回鍵（popstate）回到上一個畫面，最多記 30 層；篩選標籤的 × 與清除篩選不記錄 */
@@ -2013,7 +2176,7 @@ function mvBack(fromPop){const H=MV.hist||[];if(!H.length)return;if(!fromPop){tr
  const p=H.pop();MV_KEYS.forEach(k=>MV[k]=p[k]||'');MV.lim=120;mvRender();setTimeout(()=>window.scrollTo({top:p.y||0}),60)}
 try{history.scrollRestoration='manual'}catch(e){}
 window.addEventListener('popstate',()=>{if(isMob()&&(MV.hist||[]).length)mvBack(true)});
-function mvGo(o){mvPush();Object.assign(MV,o,{lim:120});mvRender();window.scrollTo({top:$('mv-tabs').offsetTop-8,behavior:'smooth'})}
+function mvGo(o){mvPush();Object.assign(MV,o,{lim:120});mvRender();window.scrollTo({top:0,behavior:'smooth'})}
 function mvBody(){const P=$('mv-panel');let h='';
  if(MV.tab==='up'||!mvHas())h=mvUp();
  else{const{rows,refs}=mvData();
@@ -2077,9 +2240,9 @@ function mvFoot(){$('mv-foot').innerHTML=`<span>打卡異常檢核工具 ${VER}�
 function mvRender(){if(!isMob()||!$('mview'))return;const h=!!mvHas();if(h&&!MV.had)MV.tab='ov';MV.had=h;mvHero();mvBar();mvTabs();if(!h)MV.tab='up';mvBody();mvFoot()}
 const view0=view;view=function(){view0();mvRender()};
 const fxRender0=fxRender;fxRender=function(r){fxRender0(r);mvRender()};
-(function(){const th=(()=>{try{return localStorage.getItem('cx_mtheme')||'dark'}catch(e){return'dark'}})(),mv=$('mview'),tb=$('mv-theme');
+(function(){const th=(()=>{try{return localStorage.getItem('cx_mtheme2')||'light'}catch(e){return'light'}})(),mv=$('mview'),tb=$('mv-theme');
  const apply=t=>{mv.dataset.theme=t;document.body.classList.toggle('mlight',t==='light');tb.textContent=t==='light'?'🌙':'☀️'};apply(th);
- tb.onclick=()=>{const t=mv.dataset.theme==='light'?'dark':'light';apply(t);try{localStorage.setItem('cx_mtheme',t)}catch(e){}};
+ tb.onclick=()=>{const t=mv.dataset.theme==='light'?'dark':'light';apply(t);try{localStorage.setItem('cx_mtheme2',t)}catch(e){}};
  $('mv-desk').onclick=()=>mvSet(false,true);$('mobbtn').onclick=()=>mvSet(true,true);
  const tp=$('mv-top');window.addEventListener('scroll',()=>{tp.style.display=isMob()&&window.scrollY>500?'block':'none'});tp.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
  let pref='';try{pref=localStorage.getItem('cx_view')||''}catch(e){}
@@ -2091,7 +2254,7 @@ const fxRender0=fxRender;fxRender=function(r){fxRender0(r);mvRender()};
 const VERN=+String(VER).replace(/\D/g,'');
 const UPD={raw:'https://raw.githubusercontent.com/1061005ttl-lab/tool/main/',api:'https://api.github.com/repos/1061005ttl-lab/tool/contents/',key:'打卡異常檢核工具',min:10};
 const upKey=t=>String(t).replace(/[\s　_\-]/g,'').toLowerCase();
-const upParse=n=>{const m=String(n).match(/^(.+?)[v]0*(\d+)\.html?$/i);return m?{base:upKey(m[1]),ver:Number(m[2])}:null};
+const upParse=n=>{const m=String(n).match(/^(?:\d{8}_)?(.+?)_?v?0*(\d+)\.html?$/i);return m?{base:upKey(m[1]),ver:Number(m[2])}:null};
 async function checkUpdate(force){
  if(!window.fetch){if(force)alert('此瀏覽器不支援檢查更新');return}
  const btn=$('ubtn'),old=btn.textContent;if(force){btn.disabled=true;btn.textContent='查詢中⋯'}
