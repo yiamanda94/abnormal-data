@@ -111,6 +111,7 @@ https://ttl.unidyna.com/ubmsys_checkin_error/lists?ch_id=&ch_store_id=&store_are
 
 | 版本 | 日期 | 內容 |
 |---|---|---|
+| V120 | 2026/12/21 | 附錄 B-1 補「第一次匯出沒產生檔案就再點一次」（12/21 連續兩次發生） |
 | V120 | 2026/12/17 | 附錄 B 改為「頁面上點連結」下載（fetch＋blob 與 navigate 實測失敗）；工作規劃檔名改用伺服器的 工作管理.xlsx；D-2 不代填網站密碼，樣態合計請本人確認 |
 | V120 | 2026/12/17 | 新增排程「每天 9:00／16:00 更新打卡異常追蹤」與附錄；repo 新增 tools/（pack.js、enc.py） |
 | V120 | 2026/12/16 | 手機版加「← 返回」：分頁列最左顯示「← 返回○○」，回到上一個畫面（分頁、篩選、捲動位置都還原）；手機的返回鍵也可以用，最多記 30 層 |
@@ -133,6 +134,7 @@ https://ttl.unidyna.com/ubmsys_checkin_error/lists?ch_id=&ch_store_id=&store_are
    頁面載入後（先等約 3 秒），用 `javascript_tool` 執行 `document.querySelector('a.btn-contrast[href*="lists/1"]').click()`（就是頁面上的「匯出」按鈕）。檔名是 `打卡異常YYYYMMDDhhmmss.xlsx`。
    > ⚠️ 下載一律用「在頁面上建立一般連結再點它」。不可以用 fetch＋blob（會跳出另存新檔視窗，檔案存不進「下載」），也不可以用 `navigate` 直接開匯出網址（會回 denied or failed）。2026/12/17 實測：只有點連結的方式成功。
    > 每次 `javascript_tool` 只做一件事，不要在裡面等太久（超過 45 秒會逾時）。
+   > 已知狀況（2026/12/21 連續兩次）：第一次點「匯出」常常沒有產生檔案。第 4 步若只缺打卡異常檔，就再點一次「匯出」，等約 40 秒後重查；還是缺才停止回報。
 2. **工作規劃**：在同一個業務王分頁，用 `javascript_tool` 建立連結並點擊：
    ```js
    const r=encodeURIComponent('YYYY-MM-01 ~ YYYY-MM-DD');
