@@ -1,6 +1,6 @@
 # 打卡異常檢核｜線上版 使用說明書
 
-> 版本：#122｜2026/12/21（返回鈕一律可用、手機底部分頁列修正；#121 起網頁視覺風格依北部營業處 SKILL 第 8 節，版號改純數字序號）
+> 版本：#122｜2026/12/22 排程改為「免按確定」自動下載（附錄 B 改版）；網頁 #122（返回鈕一律可用、手機底部分頁列修正）
 > 這份文件是「打卡異常檢核」線上版**唯一的作業依據（SSOT）**。流程有改，只改這份；手動更新、Claude 排程更新都照這份做。
 
 ---
@@ -29,7 +29,7 @@ repo 裡的檔案：
 | `data.json` | 加密後的資料 | **每次更新資料時只換這個檔** |
 | `README.md` | 本說明書 | 流程有改時 |
 | `產生程式/make_mobile.py` | 由 `index.html` 自動產生 `m.html` 與本機版兩檔（不要手改產出檔） | 改版時執行 |
-| `tools/` | 排程產生 `data.json` 用（pack.js、enc.py） | 很少改 |
+| `tools/` | 排程用：pack.js、enc.py 產生 `data.json`；xfer.py 把瀏覽器傳回的分段組回 xlsx | 很少改 |
 
 > ⚠️ repo 是公開的。`data.json` 用密碼加密過，直接打開只會看到亂碼。但密碼只有 3 個字母，只能擋住一般人誤看，擋不住有心人去猜，所以請不要放比現在更敏感的資料。
 
@@ -76,7 +76,7 @@ https://ttl.unidyna.com/ubmsys_checkin_error/lists?ch_id=&ch_store_id=&store_are
 
 1. 瀏覽器一律用 **易方馨這台電腦（laptop-mti7vcrd，Windows 使用者 yiama）的內建瀏覽器**，不改用其他電腦或雲端瀏覽器。
 2. 業務王或 GitHub 如果停在登入頁，就停下來通知本人登入，不代填帳號密碼。
-3. 只取**這次執行開始後**才下載進「下載」資料夾的檔案，不拿舊檔充數。
+3. 三份資料**每次都重新從業務王抓**（附錄 B），由 Claude 直接存進「下載」資料夾，不經瀏覽器的下載／另存視窗，本人不用按任何確定；長度與 SHA-256 核對不符就重抓，不拿舊檔充數。`工作管理.xlsx` 直接覆蓋同名舊檔。
 4. `data.json` 一律用 `tools/pack.js`＋`tools/enc.py` 產生（gzip＋AES-GCM，密碼 TTL），和工具內「🌐 產生 GitHub 資料檔」是同一種格式。不可以上傳未加密的資料。
 5. 只換 `data.json`；`index.html`、`m.html` 只有改版時才換。
 6. 做完要回報：資料區間、工作規劃筆數、打卡異常筆數（採用／總筆數）、客戶資料筆數、樣態合計（排除前）、網站上看到的「資料更新」時間。
@@ -114,6 +114,7 @@ https://ttl.unidyna.com/ubmsys_checkin_error/lists?ch_id=&ch_store_id=&store_are
 
 | 版本 | 日期 | 內容 |
 |---|---|---|
+| 排程 | 2026/12/22 | 附錄 B 改為頁內 fetch＋分段傳回＋`device_commit_files` 自動存檔：不跳下載／另存視窗、本人不用按確定，`工作管理.xlsx` 自動覆蓋；新增 tools/xfer.py；長度＋SHA-256 核對取代「修改時間 ≥ T0」 |
 | #122 | 2026/12/21 | 「← 返回」一律為藍底白字膠囊且可用：有上一層回上一層、其他分頁回人員彙總、最上層回入口頁（portal）；手機版最上方無上一層時顯示「← 返回入口」；手機底部分頁列改 6 格平均撐滿、圓點改圖示＋文字。判定、門檻、匯出內容不變 |
 | #121 | 2026/12/18 | 網頁視覺風格改北部營業處 SKILL：藍黃配色、膠囊按鈕、灰底圓角卡片、白底兩列標題（版本黃膠囊＋資料截至／產出時間＋分頁膠囊；第二列「← 返回」＋麵包屑）、表頭白底黑粗底線；手機版預設淺色、返回鈕移到最上方、分頁改固定底部；版號改純數字；新增 產生程式/make_mobile.py。判定、門檻、匯出內容不變 |
 | V120 | 2026/12/21 | 附錄 B-1 補「第一次匯出沒產生檔案就再點一次」（12/21 連續兩次發生） |
@@ -132,30 +133,37 @@ https://ttl.unidyna.com/ubmsys_checkin_error/lists?ch_id=&ch_store_id=&store_are
 1. `get_device_info`：deviceName 必須是 `laptop-mti7vcrd`，`C:\Users\yiama\Downloads` 要在 connectedFolders；缺的話用 `device_request_folder_access` 請求一次。失敗就停止並通知。
 2. 記下開始時間 T0（台北時間）。本月區間：`YYYY-MM-01` ～ 當月最後一天。
 
-**B. 在內建瀏覽器下載三份資料**（`mcp__remote-devices__Claude_Browser__*`）
+**B. 在內建瀏覽器抓三份資料並自動存檔**（`mcp__remote-devices__Claude_Browser__*`；不按下載、不跳存檔視窗）
 
-1. **打卡異常**：用 `preview_start` 開下面的網址（日期換成本月）。如果被導到 `/ubmsys/login`，就停止並通知本人登入。
+> 原理：在業務王頁面內用 `fetch` 取回三個匯出檔（沿用已登入的連線），以 base64 分段傳回 Claude，組回 xlsx 後由 Claude 用 `device_commit_files` 寫進「下載」資料夾。2026/12/22 實測成功，三檔長度與 SHA-256 全部吻合。
+> 舊做法「在頁面上點連結下載」會跳另存／確認視窗，需要本人按確定，已停用。
+
+1. **開頁**：用 `preview_start` 開打卡異常網址（日期換成本月）。等約 3 秒，用 `javascript_tool` 查 `location.pathname`；如果是 `/ubmsys/login`，就停止並通知本人登入（Claude 不代填帳密）。
    `https://ttl.unidyna.com/ubmsys_checkin_error/lists?ch_id=&ch_store_id=&store_area_id=&filter=2&task_chk_type=&dept_id=1&group_id=&user_id=&user_area_id=&date_daterange=YYYY-MM-01+%7E+YYYY-MM-DD&str_km=&end_km=`
-   頁面載入後（先等約 3 秒），用 `javascript_tool` 執行 `document.querySelector('a.btn-contrast[href*="lists/1"]').click()`（就是頁面上的「匯出」按鈕）。檔名是 `打卡異常YYYYMMDDhhmmss.xlsx`。
-   > ⚠️ 下載一律用「在頁面上建立一般連結再點它」。不可以用 fetch＋blob（會跳出另存新檔視窗，檔案存不進「下載」），也不可以用 `navigate` 直接開匯出網址（會回 denied or failed）。2026/12/17 實測：只有點連結的方式成功。
-   > 每次 `javascript_tool` 只做一件事，不要在裡面等太久（超過 45 秒會逾時）。
-   > 已知狀況（2026/12/21 連續兩次）：第一次點「匯出」常常沒有產生檔案。第 4 步若只缺打卡異常檔，就再點一次「匯出」，等約 40 秒後重查；還是缺才停止回報。
-2. **工作規劃**：在同一個業務王分頁，用 `javascript_tool` 建立連結並點擊：
+2. **抓檔**：先用 `javascript_tool` 執行下面這段（只定義函式，日期換成本月），再分兩次執行 `JSON.stringify(await window.__get(['f1','f2']))` 和 `JSON.stringify(await window.__get(['f3']))`（三檔一起抓約 35 秒，接近 45 秒逾時，所以分兩次）。把兩次回傳合併成一個 JSON，記為「清單」（每檔有 st、zip、name、b64、sha）。st 要是 200、zip 要是 true，否則代表沒抓到 xlsx（多半是登入失效），停止回報。
    ```js
-   const r=encodeURIComponent('YYYY-MM-01 ~ YYYY-MM-DD');
-   const u='/ubmsys_task/lists?taskExport=1&task_is_review=&dept_id=&user_id=&task_tag_id=&project_id=&mission_id=&task_is_success=&ch_id=&ch_store_id=&cust_id=&period=0&interval_type=1&task_title=&task_matter_id=&ch_store_area=&area_id=&task_daterange='+r+'&title=batch_delete,period_work_date,department,salesman,accompany_supervisor,read_status,executive_task,task_proccess,channel,channel_store_code,channel_store,customer_name,channel_store_address,customer_lvl,created_date,status,create_user,checkin_time,mobile_fake_gps,mobile_root,task_finish_date,task_note,task_id,management,';
-   const a=document.createElement('a');a.href=u;a.textContent='x';document.body.appendChild(a);a.click();a.remove();'clicked'
+   const D1='YYYY-MM-01',D2='YYYY-MM-DD',R=encodeURIComponent(D1+' ~ '+D2);
+   window.__U={f1:'/ubmsys_task/lists?taskExport=1&task_is_review=&dept_id=&user_id=&task_tag_id=&project_id=&mission_id=&task_is_success=&ch_id=&ch_store_id=&cust_id=&period=0&interval_type=1&task_title=&task_matter_id=&ch_store_area=&area_id=&task_daterange='+R+'&title=batch_delete,period_work_date,department,salesman,accompany_supervisor,read_status,executive_task,task_proccess,channel,channel_store_code,channel_store,customer_name,channel_store_address,customer_lvl,created_date,status,create_user,checkin_time,mobile_fake_gps,mobile_root,task_finish_date,task_note,task_id,management,',
+   f2:document.querySelector('a.btn-contrast[href*="lists/1"]').href,
+   f3:'/ubmsys_customer/export/?ch_id=&ch_store_id=&store_area_id=&dept_id=&group_id=&user_id=&user_area_id=&filter=2&channel_store_category_ids%5B%5D=2&channel_store_category_ids%5B%5D=3&channel_store_category_ids%5B%5D=6&channel_store_category_ids%5B%5D=7&channel_store_category_ids%5B%5D=8&channel_store_category_ids%5B%5D=9&channel_store_category_ids%5B%5D=10&create_daterange=&edit_daterange=&keyword='};
+   const nm=cd=>{let m=/filename\*=UTF-8''([^;]+)/i.exec(cd);if(m)return decodeURIComponent(m[1]);m=/filename="?([^";]+)/i.exec(cd);if(!m)return '';try{return decodeURIComponent(escape(m[1]))}catch(e){return m[1]}};
+   window.__F={};
+   window.__get=async keys=>{const out={};await Promise.all(keys.map(async k=>{const r=await fetch(window.__U[k],{credentials:'include'});const u=new Uint8Array(await r.arrayBuffer());let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));const b=btoa(s);window.__F[k]=b;const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(b));out[k]={st:r.status,zip:s.slice(0,2)==='PK',name:nm(r.headers.get('content-disposition')||''),b64:b.length,sha:[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')};}));return out;};
+   window.__C=(k,o)=>k+'|'+o+'|'+window.__F[k].slice(o,o+200000);
+   'ready'
    ```
-   檔名是伺服器給的 `工作管理.xlsx`，會**直接蓋掉**「下載」裡同名的舊檔。這是已知取捨，靠下面第 4 步的「修改時間 ≥ T0」確保拿到的是這次的檔。
-3. **客戶資料**：約 10 秒後，用 `javascript_tool` 以同樣方式點連結（預設 7 類通路，不含室內外點）。檔名是 `客戶資料YYYYMMDDhhmmss.xlsx`。
-   ```js
-   const u='/ubmsys_customer/export/?ch_id=&ch_store_id=&store_area_id=&dept_id=&group_id=&user_id=&user_area_id=&filter=2&channel_store_category_ids%5B%5D=2&channel_store_category_ids%5B%5D=3&channel_store_category_ids%5B%5D=6&channel_store_category_ids%5B%5D=7&channel_store_category_ids%5B%5D=8&channel_store_category_ids%5B%5D=9&channel_store_category_ids%5B%5D=10&create_daterange=&edit_daterange=&keyword=';
-   const a=document.createElement('a');a.href=u;a.textContent='x';document.body.appendChild(a);a.click();a.remove();'clicked'
-   ```
-4. 等 30～90 秒，用 `device_list_dir` 看「下載」資料夾，三類檔各取**修改時間 ≥ T0 的最新一份**：`打卡異常*.xlsx`、`工作管理*.xlsx`、`客戶資料*.xlsx`。缺檔就再等 60 秒重查一次；還是缺就停止並回報，不要用舊檔。
+   > 三檔檔名都用伺服器給的：`工作管理.xlsx`、`打卡異常YYYYMMDDhhmmss.xlsx`、`客戶資料YYYYMMDDhhmmss.xlsx`。
+3. **分段傳回**：每段 200,000 字元，`window.__C('f1',0)`、`window.__C('f1',200000)`…直到超過該檔 b64 長度（f2 通常只有 1 段，可用 `+'@@'+` 接在別段後面）。
+   - 用 `browser_batch` 每次放 **2 段**（裝置橋接每次上限約 46 萬字元，放 3 段以上會被截斷），多個 `browser_batch` 可同一回合平行送出。工作規劃約 11 段、客戶資料約 16 段，共約 14 次。
+   - 結果會被存成檔案（訊息說 Output has been saved to …）。對所有結果檔執行 `python3 tools/xfer.py extract <分段目錄> <結果檔…>`；出現 `incomplete` 的段要重抓。
+4. **組回並核對**：`python3 tools/xfer.py build <分段目錄> /mnt/user-data/outputs '<清單 JSON>'`。三檔長度與 SHA-256 全部吻合才會寫出；不吻合就重抓不吻合的段，再不行就停止回報。
+5. **存進「下載」**（`device_commit_files`）：
+   - `打卡異常*.xlsx`、`客戶資料*.xlsx`：新檔名，直接寫入 `C:\Users\yiama\Downloads\<檔名>`。
+   - `工作管理.xlsx`：**直接覆蓋**舊檔。先用 `device_stage_files` 讀一次舊檔拿到 mtimeMs，再以 `expectedMtimeMs`＝該值寫入（工具要求的覆蓋確認，不需要本人操作）。若被拒絕說檔案又變了，重讀一次再寫。
+   - 寫入失敗不影響產生 data.json（資料已在工作區、已核對），但要在回報中註明。
 
 **C. 產生 data.json 並上傳**
-1. 用 `device_stage_files` 把三個檔傳到工作區。
+1. 三個檔已在 B-4 寫到工作區的 `/mnt/user-data/outputs/`，直接使用（不必再從「下載」傳回）。
 2. 用 `add_repo`（yiamanda94/abnormal-data，push）把 repo clone 下來，到 `tools/` 執行 `npm i`，並確認 `python3 -c "import cryptography"` 可用（不行就 `pip install cryptography --break-system-packages`）。
 3. 執行 `node tools/pack.js <工作規劃檔> <打卡異常檔> <客戶資料檔> /tmp/p.json`，最後一行是摘要 JSON；再執行 `python3 tools/enc.py /tmp/p.json data.json`。
 4. **檢查**（全部通過才上傳）：
@@ -175,4 +183,4 @@ https://ttl.unidyna.com/ubmsys_checkin_error/lists?ch_id=&ch_store_id=&store_are
    - 客戶資料筆數
    - 樣態合計（排除前）、排除項數：註明「請本人進網站確認」
    - 網站「資料更新」時間
-4. 這次下載的檔案留在「下載」資料夾，不刪除。
+4. 這次存進「下載」的檔案留著，不刪除。
